@@ -12,7 +12,7 @@ const MarketData = (() => {
   const fmt = (n, d = 2) => Number(n).toFixed(d);
   const fmtPct = (n, d = 2) => (n >= 0 ? '+' : '') + fmt(n, d) + '%';
   const fmtInt = n => Number(n).toLocaleString('en-US');
-  const fmtB = n => n >= 1e12 ? fmt(n/1e12,2)+'T' : n >= 1e9 ? fmt(n/1e9,2)+'B' : n >= 1e6 ? fmt(n/1e6,2)+'M' : fmtInt(n);
+  const fmtB = n => n >= 1e12 ? fmt(n / 1e12, 2) + 'T' : n >= 1e9 ? fmt(n / 1e9, 2) + 'B' : n >= 1e6 ? fmt(n / 1e6, 2) + 'M' : fmtInt(n);
 
   // ---- Ticker Database ---- //
   const TICKERS = {
@@ -139,20 +139,55 @@ const MarketData = (() => {
   }
 
   function generateOHLC(basePrice, days) {
+    // Generate backward from basePrice so last candle close === current price
+    const closes = [basePrice];
+    for (let i = 1; i <= days; i++) {
+      const prev = closes[closes.length - 1];
+      closes.push(prev / (1 + rand(-0.025, 0.025)));
+    }
+    closes.reverse(); // oldest first
     const data = [];
-    let p = basePrice * rand(0.7, 0.9);
     const now = Date.now();
-    for (let i = days; i >= 0; i--) {
-      const open = p;
-      const close = p * (1 + rand(-0.025, 0.025));
+    for (let i = 0; i <= days; i++) {
+      const close = closes[i];
+      const prevClose = i > 0 ? closes[i - 1] : close * (1 - rand(-0.01, 0.01));
+      const open = prevClose;
       const high = Math.max(open, close) * (1 + rand(0, 0.015));
       const low = Math.min(open, close) * (1 - rand(0, 0.015));
       const vol = randInt(5e6, 80e6);
       data.push({
-        date: now - i * 86400000,
+        date: now - (days - i) * 86400000,
         open, high, low, close, volume: vol
       });
-      p = close;
+    }
+    return data;
+  }
+
+  function generateIntradayOHLC(basePrice, days, intervalMinutes) {
+    // Generate backward from basePrice so last candle close === current price
+    const barsPerDay = Math.floor(390 / intervalMinutes);
+    const totalBars = days * barsPerDay;
+    const intervalMs = intervalMinutes * 60000;
+    const volatility = 0.001 * Math.sqrt(intervalMinutes / 5);
+    const closes = [basePrice];
+    for (let i = 1; i <= totalBars; i++) {
+      const prev = closes[closes.length - 1];
+      closes.push(prev / (1 + rand(-volatility, volatility)));
+    }
+    closes.reverse();
+    const data = [];
+    const now = Date.now();
+    for (let i = 0; i <= totalBars; i++) {
+      const close = closes[i];
+      const prevClose = i > 0 ? closes[i - 1] : close;
+      const open = prevClose;
+      const high = Math.max(open, close) * (1 + rand(0, volatility * 0.5));
+      const low = Math.min(open, close) * (1 - rand(0, volatility * 0.5));
+      const vol = Math.round(randInt(50000, 2000000) * (intervalMinutes / 5));
+      data.push({
+        date: now - (totalBars - i) * intervalMs,
+        open, high, low, close, volume: vol
+      });
     }
     return data;
   }
@@ -194,8 +229,8 @@ const MarketData = (() => {
       const s = indexState[sym];
       const drift = rand(-0.0003, 0.0003);
       s.last = s.last * (1 + drift);
-      s.change = s.last - INDICES.find(i=>i.symbol===sym).price;
-      s.changePct = (s.change / INDICES.find(i=>i.symbol===sym).price) * 100;
+      s.change = s.last - INDICES.find(i => i.symbol === sym).price;
+      s.changePct = (s.change / INDICES.find(i => i.symbol === sym).price) * 100;
       s.sparkline.push(s.last);
       if (s.sparkline.length > 60) s.sparkline.shift();
     }
@@ -271,7 +306,7 @@ const MarketData = (() => {
       s.ask = s.last + rand(0.0001, 0.001);
       s.high = Math.max(s.high, s.last);
       s.low = Math.min(s.low, s.last);
-      const base = FX_PAIRS.find(f=>f.pair===pair).price;
+      const base = FX_PAIRS.find(f => f.pair === pair).price;
       s.change = s.last - base;
       s.changePct = (s.change / base) * 100;
       s.sparkline.push(s.last);
@@ -311,7 +346,7 @@ const MarketData = (() => {
       const s = commodityState[name];
       const drift = rand(-0.0004, 0.0004);
       s.last = s.last * (1 + drift);
-      const base = COMMODITIES.find(c=>c.name===name).price;
+      const base = COMMODITIES.find(c => c.name === name).price;
       s.change = s.last - base;
       s.changePct = (s.change / base) * 100;
       s.sparkline.push(s.last);
@@ -361,7 +396,7 @@ const MarketData = (() => {
       const s = cryptoState[sym];
       const drift = rand(-0.001, 0.001);
       s.last = Math.max(0.0000001, s.last * (1 + drift));
-      const base = CRYPTOS.find(c=>c.symbol===sym).price;
+      const base = CRYPTOS.find(c => c.symbol === sym).price;
       s.change = s.last - base;
       s.changePct = (s.change / base) * 100;
       s.sparkline.push(s.last);
@@ -546,7 +581,7 @@ const MarketData = (() => {
       const headline = template
         .replace('{company}', stock.name.replace(/[.,]?\s*(Inc|Corp|Co|plc|Ltd)\.?$/i, ''))
         .replace('{adj}', pick(['Strong', 'Mixed', 'Record', 'Better-Than-Expected', 'Disappointing']))
-        .replace('{q}', pick(['1','2','3','4']))
+        .replace('{q}', pick(['1', '2', '3', '4']))
         .replace('{amount}', fmt(rand(0.5, 50), 1))
         .replace('{dir}', pick(['Surge', 'Slide', 'Rally', 'Dip', 'Edge Higher', 'Fall']))
         .replace('{action}', pick(['Upgrade', 'Downgrade', 'Initiation']))
@@ -610,10 +645,11 @@ const MarketData = (() => {
     get tickers() { return TICKERS; },
     getStock: sym => liveState[sym],
     getOHLC: (sym, days = 365) => generateOHLC((TICKERS[sym] || { price: 100 }).price, days),
+    getIntradayOHLC: (sym, days, intervalMin) => generateIntradayOHLC((TICKERS[sym] || { price: 100 }).price, days, intervalMin),
     getFundamentals: sym => generateFundamentals(sym),
     getOptionsChain: sym => generateOptionsChain(sym),
     getNews: (count) => generateNews(count),
     fmt, fmtPct, fmtInt, fmtB, rand, randInt, pick, clamp,
-    generateSparkline, generateOHLC,
+    generateSparkline, generateOHLC, generateIntradayOHLC,
   };
 })();
