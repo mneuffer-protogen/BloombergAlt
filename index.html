@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Professional financial data platform — real-time market data, equity research, options analytics, and portfolio management.">
+  <title>TerminalX — Financial Data Platform</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%230a0c0f' width='100' height='100' rx='12'/><text x='50' y='68' text-anchor='middle' font-family='monospace' font-size='55' font-weight='700' fill='%2300d4ff'>X</text></svg>">
+</head>
+<body>
+  <div id="app">
+
+    <!-- ===== COMMAND BAR ===== -->
+    <header class="command-bar" id="command-bar">
+      <div class="command-bar__logo" id="logo" title="TerminalX">
+        <div class="command-bar__logo-icon">X</div>
+        <span>TerminalX</span>
+      </div>
+      <div class="command-bar__input-wrap">
+        <span class="command-bar__search-icon">⌕</span>
+        <input class="command-bar__input" id="command-input" type="text"
+               placeholder="Search ticker, command, or function... (e.g. AAPL, SPX <INDEX>)"
+               autocomplete="off" spellcheck="false">
+        <div class="command-bar__autocomplete" id="autocomplete-dropdown"></div>
+      </div>
+      <div class="workspace-selector" id="workspace-selector" title="Switch Workspace">
+        <span>⊞</span>
+        <span id="workspace-name">Default</span>
+        <span style="font-size:9px">▼</span>
+      </div>
+      <div class="command-bar__actions">
+        <button class="command-bar__btn" id="btn-alert" title="Alerts">🔔</button>
+        <button class="command-bar__btn" id="btn-settings" title="Settings">⚙</button>
+        <button class="command-bar__btn" id="btn-hotkeys" title="Keyboard Shortcuts (?)">?</button>
+      </div>
+      <div class="command-bar__market-status">
+        <span class="command-bar__market-dot" id="market-dot"></span>
+        <span id="market-status-text">MARKET OPEN</span>
+      </div>
+      <div class="command-bar__clock" id="clock"></div>
+    </header>
+
+    <!-- ===== SIDEBAR ===== -->
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar__nav">
+        <div class="sidebar__section-label">Markets</div>
+        <div class="sidebar__item active" data-module="dashboard" id="nav-dashboard">
+          <span class="sidebar__item-icon">◉</span>
+          <span class="sidebar__item-label">Dashboard</span>
+        </div>
+        <div class="sidebar__item" data-module="equity" id="nav-equity">
+          <span class="sidebar__item-icon">📈</span>
+          <span class="sidebar__item-label">Equities</span>
+        </div>
+        <div class="sidebar__item" data-module="options" id="nav-options">
+          <span class="sidebar__item-icon">⊕</span>
+          <span class="sidebar__item-label">Options</span>
+        </div>
+        <div class="sidebar__item" data-module="fixed-income" id="nav-fixed-income">
+          <span class="sidebar__item-icon">📊</span>
+          <span class="sidebar__item-label">Fixed Income</span>
+        </div>
+        <div class="sidebar__item" data-module="forex" id="nav-forex">
+          <span class="sidebar__item-icon">💱</span>
+          <span class="sidebar__item-label">Forex</span>
+        </div>
+        <div class="sidebar__item" data-module="crypto" id="nav-crypto">
+          <span class="sidebar__item-icon">₿</span>
+          <span class="sidebar__item-label">Crypto</span>
+        </div>
+        <div class="sidebar__divider"></div>
+        <div class="sidebar__section-label">Research</div>
+        <div class="sidebar__item" data-module="economics" id="nav-economics">
+          <span class="sidebar__item-icon">🌐</span>
+          <span class="sidebar__item-label">Economics</span>
+        </div>
+        <div class="sidebar__item" data-module="screener" id="nav-screener">
+          <span class="sidebar__item-icon">🔍</span>
+          <span class="sidebar__item-label">Screener</span>
+        </div>
+        <div class="sidebar__item" data-module="news" id="nav-news">
+          <span class="sidebar__item-icon">📰</span>
+          <span class="sidebar__item-label">News</span>
+        </div>
+        <div class="sidebar__divider"></div>
+        <div class="sidebar__section-label">Portfolio</div>
+        <div class="sidebar__item" data-module="portfolio" id="nav-portfolio">
+          <span class="sidebar__item-icon">💼</span>
+          <span class="sidebar__item-label">Portfolio</span>
+        </div>
+        <div class="sidebar__item" data-module="watchlist" id="nav-watchlist">
+          <span class="sidebar__item-icon">★</span>
+          <span class="sidebar__item-label">Watchlists</span>
+        </div>
+        <div class="sidebar__item" data-module="alerts" id="nav-alerts">
+          <span class="sidebar__item-icon">⚡</span>
+          <span class="sidebar__item-label">Alerts</span>
+        </div>
+        <div class="sidebar__divider"></div>
+        <div class="sidebar__item" data-module="export" id="nav-export">
+          <span class="sidebar__item-icon">↗</span>
+          <span class="sidebar__item-label">Export</span>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ===== TAB BAR ===== -->
+    <div class="tab-bar" id="tab-bar">
+      <div class="tab active" data-tab="main" id="tab-main">
+        <span>Dashboard</span>
+      </div>
+      <div class="tab-bar__add" id="tab-add" title="New Tab">+</div>
+    </div>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content" id="main-content">
+      <!-- Module content injected here by JS -->
+    </main>
+
+    <!-- ===== STATUS BAR ===== -->
+    <footer class="status-bar" id="status-bar">
+      <div class="status-bar__left">
+        <div class="status-bar__item">
+          <span class="status-bar__dot"></span>
+          <span>Connected</span>
+        </div>
+        <div class="status-bar__item">
+          <span>Data: Simulated</span>
+        </div>
+        <div class="status-bar__item" id="status-update-rate">
+          <span>Tick: 1s</span>
+        </div>
+      </div>
+      <div class="status-bar__right">
+        <div class="status-bar__item" id="status-module">Module: Dashboard</div>
+        <div class="status-bar__item">v1.0.0</div>
+        <div class="status-bar__item">Press <span style="color:var(--accent-cyan)">?</span> for shortcuts</div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ===== HOTKEY OVERLAY ===== -->
+  <div class="hotkey-overlay" id="hotkey-overlay">
+    <div class="hotkey-panel">
+      <h2>⌨ Keyboard Shortcuts</h2>
+      <div class="hotkey-section">
+        <h3>Navigation</h3>
+        <div class="hotkey-row"><div class="hotkey-row__keys"><span class="hotkey-key">1</span></div><div class="hotkey-row__desc">Dashboard</div></div>
+        <div class="hotkey-row"><div class="hotkey-row__keys"><span class="hotkey-key">2</span></div><div class="hotkey-row__desc">Equities</div></div>
+        <div class="hotkey-row"><div class="hotkey-row__keys"><span class="hotkey-key">3</span></div><div class="hotkey-row__desc">Options</div></div>
+        <div class="hotkey-row"><div class="hotkey-row__keys"><span class="hotkey-key">4</span></div><div class="hotkey-row__desc">Fixed Income</div></div>
+        <div class="hotkey-row"><div class="hotkey-row__keys"><span class="hotkey-key">5</span></div><div class="hotkey-row__desc">Forex</div></div>
+        <div class="hotkey-row"><div class="hotkey-row__keys"><span class="hotkey-key">6</span></div><div class="hotkey-row__desc">Crypto</div></div>
+        <div class="hotkey-row"><div class="hotkey-row__keys"><span class="hotkey-key">7</span></div><div class="hotkey-row__desc">Economics</div></div>
+        <div class="hotkey-row"><div class="hotkey-row__keys"><span class="hotkey-key">8</span></div><div class="hotkey-row__desc">Screener</div></div>
+        <div class="hotkey-row"><div class="hotkey-row__keys"><span class="hotkey-key">9</span></div><div class="hotkey-row__desc">News</div></div>
+        <div class="hotkey-row"><div class="hotkey-row__keys"><span class="hotkey-key">0</span></div><div class="hotkey-row__desc">Portfolio</div></div>
+      </div>
+      <div class="hotkey-section">
+        <h3>Commands</h3>
+        <div class="hotkey-row"><div class="hotkey-row__keys"><span class="hotkey-key">/</span></div><div class="hotkey-row__desc">Focus command bar</div></div>
+        <div class="hotkey-row"><div class="hotkey-row__keys"><span class="hotkey-key">?</span></div><div class="hotkey-row__desc">Toggle this overlay</div></div>
+        <div class="hotkey-row"><div class="hotkey-row__keys"><span class="hotkey-key">Esc</span></div><div class="hotkey-row__desc">Close overlay / Blur input</div></div>
+        <div class="hotkey-row"><div class="hotkey-row__keys"><span class="hotkey-key">W</span></div><div class="hotkey-row__desc">Watchlist</div></div>
+        <div class="hotkey-row"><div class="hotkey-row__keys"><span class="hotkey-key">A</span></div><div class="hotkey-row__desc">Alerts</div></div>
+        <div class="hotkey-row"><div class="hotkey-row__keys"><span class="hotkey-key">E</span></div><div class="hotkey-row__desc">Export</div></div>
+        <div class="hotkey-row"><div class="hotkey-row__keys"><span class="hotkey-key">T</span></div><div class="hotkey-row__desc">New tab</div></div>
+        <div class="hotkey-row"><div class="hotkey-row__keys"><span class="hotkey-key">Ctrl</span>+<span class="hotkey-key">W</span></div><div class="hotkey-row__desc">Close current tab</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TOAST CONTAINER ===== -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/modules/dashboard.js"></script>
+  <script src="js/modules/equity.js"></script>
+  <script src="js/modules/options.js"></script>
+  <script src="js/modules/fixed-income.js"></script>
+  <script src="js/modules/forex.js"></script>
+  <script src="js/modules/crypto.js"></script>
+  <script src="js/modules/economics.js"></script>
+  <script src="js/modules/portfolio.js"></script>
+  <script src="js/modules/screener.js"></script>
+  <script src="js/modules/news.js"></script>
+  <script src="js/modules/watchlist.js"></script>
+  <script src="js/modules/export.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
